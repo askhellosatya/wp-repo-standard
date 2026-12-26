@@ -2,6 +2,20 @@
 
 Written by the release workflow: one entry per release, one line per issue it closed.
 
+## 1.1.34 (2026-12-26)
+
+* Restore the plugin icon after organisation verification (#59)
+* adopt: old WordPress.org sync workflow and header "Tested up to" not handled (#75)
+* new: rename.sh leaves the old package name in package-lock.json (#86)
+* new: --minimal with an underscore prefix leaves JS lint errors (#87)
+* Docs and PR template still describe the plugin before the subfolder move and the submit/assets commands (#94)
+* Support classic and block themes in new, adopt, submit and assets (#102)
+* README: install from the Claude plugin directory (#120)
+* new: ask plugin, classic theme or block theme, and start from the matching starter (#122)
+* Docs: say the plugin supports classic and block themes everywhere (#123)
+* WordPress.org deploys: WPORG_AUTO_DEPLOY opt-in and guideline 14 (boilerplate #137, #139) (#124)
+* Name check: an invented leading word hides descriptive matches (#125)
+
 ## 1.1.33 (2026-12-26)
 
 * submit: check that the readme's claims agree with each other and with the code (#117)
