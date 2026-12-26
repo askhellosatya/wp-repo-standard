@@ -2,6 +2,11 @@
 
 Written by the release workflow: one entry per release, one line per issue it closed.
 
+## 1.1.33 (2026-12-26)
+
+* submit: check that the readme's claims agree with each other and with the code (#117)
+* submit: catch unneeded core file includes (wp-admin/includes/*) (#118)
+
 ## 1.1.32 (2026-12-17)
 
 * assets/submit: directory images merged after a release never reach WordPress.org (#115)
