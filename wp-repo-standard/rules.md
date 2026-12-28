@@ -5,7 +5,7 @@
 
 ## Source of the standard
 
-The standard lives in one place: **wpgenius/wordpress-plugin-boilerplate**. Each version of this plugin is pinned to one reviewed commit of it: the download below fetches exactly that commit and checks its SHA, so what runs is what was reviewed. When the boilerplate changes, a new version of this plugin moves the pin. Never copy standard files from memory or from this plugin.
+The standard lives in **wpgenius/wordpress-plugin-boilerplate**, with two theme starters built on it: **wpgenius/wordpress-classic-theme-boilerplate** and **wpgenius/wordpress-block-theme-boilerplate** (the same workflows and repo settings, with a theme instead of a plugin). `/wp-repo-standard:new` starts from the one the user picks; the other commands use the plugin boilerplate unless they say otherwise. Each version of this plugin is pinned to one reviewed commit of each: the download below fetches exactly that commit and checks its SHA, so what runs is what was reviewed. When a starter changes, a new version of this plugin moves its pin. Never copy standard files from memory or from this plugin.
 
 If the user keeps their own public fork of the boilerplate as their standard, they set both `REPO_STANDARD_SOURCE=owner/name` and `REPO_STANDARD_SHA=<full commit SHA>` in their environment; the download below uses them, and refuses a fork without a SHA.
 
@@ -16,9 +16,18 @@ The downloaded files are only **read and copied** into the user's repo. Never ru
 These run on local files only: no login is needed, and GitHub is reached only by `git clone` of the public standard and by the `gh` commands each command lists.
 
 ### Download the standard
+Set `STD_KIND` first when a command says so: `classic-theme` or `block-theme` for a theme starter. Leave it unset for the plugin boilerplate.
 ```bash
-STD_REPO="${REPO_STANDARD_SOURCE:-wpgenius/wordpress-plugin-boilerplate}"
-STD_SHA="${REPO_STANDARD_SHA:-e71bc1b715866f70540919c575dc0dff22f9768e}"   # pinned standard: boilerplate main after v2.0.10, accepted Plugin Check warnings (2026-12-06)
+case "${STD_KIND:-plugin}" in
+  classic-theme) STD_DEFAULT_REPO=wpgenius/wordpress-classic-theme-boilerplate
+                 STD_DEFAULT_SHA=9485430cd2b8b402954f3012edd0fa2258f92b6d ;;   # pinned classic theme starter: v1.1.1, includes/ structure, deploy opt-in sync, rename lockfile fix, no /blocks in .distignore, current .pot (2026-12-26)
+  block-theme)   STD_DEFAULT_REPO=wpgenius/wordpress-block-theme-boilerplate
+                 STD_DEFAULT_SHA=06563d47ccb2e4faa85681e32e3e91c6da400198 ;;   # pinned block theme starter: deploy opt-in sync from boilerplate c705110, rename lockfile fix, no /blocks in .distignore (2026-12-26)
+  *)             STD_DEFAULT_REPO=wpgenius/wordpress-plugin-boilerplate
+                 STD_DEFAULT_SHA=eda5ad96f17a41feec7c0b52180da385652381d1 ;;   # pinned standard: boilerplate v2.0.13 + WPORG_AUTO_DEPLOY, wporg commit messages, name-check descriptive search (2026-12-26)
+esac
+STD_REPO="${REPO_STANDARD_SOURCE:-$STD_DEFAULT_REPO}"
+STD_SHA="${REPO_STANDARD_SHA:-$STD_DEFAULT_SHA}"
 STD="$(mktemp -d)/standard"
 if [ -n "${REPO_STANDARD_SOURCE:-}" ] && [ -z "${REPO_STANDARD_SHA:-}" ]; then
   echo "REPO_STANDARD_SOURCE needs REPO_STANDARD_SHA (a full commit SHA)"
@@ -60,6 +69,22 @@ Check the list, and tell the user what you find:
 - **Everything needed at runtime ships:** for example `build/`, `vendor/` for runtime dependencies, `languages/`.
 - **No symlinks:** the last command must print nothing; the release refuses symlinks.
 
+### Name check
+For a plugin headed to WordPress.org, before its name is final. The slug comes from the name and can't change after approval, and a rename later means a new text domain, zip and review round.
+1. **Script:** `bin/presubmit/name-check.sh` (the plugin's own name; also `bin/presubmit/run.sh name`) or `bin/presubmit/name-check.sh "Candidate Name"`. For a plugin that doesn't exist yet, run the standard's copy: `"$STD/bin/presubmit/name-check.sh" "Name"`. It needs `curl`, `jq` and `perl`, and reads the term lists from `.claude/skills/wp-plugin-directory-guidelines/references/naming-rules.md` (copy the skills first; without them it reports `terms=unavailable`). It writes `release/presubmit/name-check.txt` (`name-check-<slug>.txt` for a candidate): the header and readme names and whether they match, the 5-character minimum and slug format, `BLOCKED` and `WARN` term lines, `slug_status` (`free`, `taken`, `listed` = already in the directory under this exact name, or `unknown`), and the closest listed plugins with their active installs, `SIMILAR` for same-words names. The header comment lists every key. The last line is `name_check=blocked|review`: every name gets at least `review`, because a search with results needs reading and an empty one may have missed the descriptive words (`no_results=`); older copies could say `clear`, which isn't a pass. It reports only: it exits 0 and never runs in CI or under `--strict`.
+2. **Judgment:** read that file with `.claude/skills/wp-plugin-directory-guidelines/references/naming-rules.md` (Guideline 17 and the Plugin Check namer rules) and decide what the script can't:
+   - **Generic:** would the name stand out among about 60,000 plugins? A purely descriptive name ("Media Library Export Import") is generic; an invented word at the start is the accepted fix.
+   - **Similar:** is it close to a listed plugin in the search results? Name it, with its installs. Read the `search_tail` results too: they're the descriptive words without an invented leading word, which hides close names from the full search.
+   - **Function:** does the name say what the plugin does, without keyword stuffing?
+   - **Trademarks:** a trademark or project name only after `for`, `with`, `using` or `and`; no portmanteaus (`-Press`, `Woo-`).
+   - **Owner's own "wp" brand:** the static list blocks "wp" anywhere in the slug. If the owner's brand starts with "wp" and WordPress.org accepts it for them, read that `BLOCKED slug` line as allowed and say why, as with `accepted-warnings.txt`.
+3. **Verdict**, one of:
+   - **Pass:** no rule hit and nothing close in the directory.
+   - **At risk:** generic or similar, with the evidence lines and 2–3 alternative names.
+   - **Blocked:** any `BLOCKED` line, a header/readme mismatch, a failed technical rule, or a taken slug. Fix before upload.
+4. **Alternatives:** every name you suggest gets its own script run (slug free, no term hits, nothing near-identical) and a web search for the exact name with "software", "app" and "plugin", to catch an existing product ("Media Shuttle" is a free slug but a Signiant product). Say this is a screen, not legal clearance. Prefer a short invented leading word to a longer descriptive phrase.
+5. The user chooses the name. Renaming after this check is "Renaming before approval" in submit.
+
 ## Where it runs
 
 The file work (audit, adding files, branch, commits, PR) needs only `git`. The GitHub settings (step "GitHub settings" in each command, `bin/setup-github.sh`) need the GitHub CLI signed in as a repo admin.
@@ -97,7 +122,7 @@ If `gh` is missing, not signed in, or not an admin (common in cloud sessions), d
 - **Secrets:** never ask the user to paste a secret value into the chat. Give them the exact `gh secret set NAME --repo OWNER/REPO` command to run themselves.
 - **Shell:** commands must work in zsh as well as bash. zsh doesn't split unquoted variables or `${var:+--flag "$var"}` into separate words, so write optional flags out explicitly (for example `gh issue create --label changelog:skip …`), and avoid globs that fail when nothing matches.
 - **Outward-facing steps:** creating a repo, applying GitHub settings, creating a deploy key, opening or merging a PR. Confirm each one first, unless the user already asked for it in this conversation.
-- **Deploys only on request:** never run Deploy with "deploy" ticked, or set `DEPLOY_ENABLED` or `WPORG_AUTO_DEPLOY` to `true`, unless the user explicitly asks for that deploy or setting in this conversation. A yes to a plan, a merge or another step doesn't count. A WordPress.org deploy reaches every site and can't be taken back: when one would help, say which tag would go out and ask. A dry run (Deploy with "deploy" unticked) uploads nothing and is fine.
+- **Deploys only on request:** never run Deploy with "deploy" ticked, or set `DEPLOY_ENABLED` or `WPORG_AUTO_DEPLOY` to `true`, unless the user explicitly asks for that deploy or setting in this conversation. A clear yes to a question that names it counts (the tag that would go out, or the variable and what it switches on), including an answer to one of a command's own questions. A yes to a plan, a merge or another step doesn't. A WordPress.org deploy reaches every site and can't be taken back: when one would help, say which tag would go out and ask. A dry run (Deploy with "deploy" unticked) uploads nothing and is fine.
 - **CI:** after opening a PR, check CI once and report the result. Don't poll in a loop, and merge only when the user asks.
 
 ## Report problems with this plugin
@@ -147,7 +172,7 @@ One line of badges under the README's title, in this order. Replace `OWNER/REPO`
   2. writes the version and changelog into the plugin header (or `style.css` for a theme) and `readme.txt`;
   3. commits that to `main`;
   4. tags it and publishes a GitHub release with the zip.
-- **Deploys:** `deploy.yml`, with an on/off switch. It deploys only while the repo variable `DEPLOY_ENABLED` is `true`, which is off by default. `DEPLOY_METHOD` picks the target: `ftps`, `ssh` or `wporg`. An automatic deploy waits `DEPLOY_DELAY_MINUTES` (default 15) and deploys only if its release is still the newest, so when several PRs merge in a row, only the last release deploys. Manual runs deploy at once. With `wporg`, releases deploy automatically only if `WPORG_AUTO_DEPLOY` is `true` (off by default, in standards with wpgenius/wordpress-plugin-boilerplate#138); otherwise a release reaches WordPress.org only through a manual Deploy run.
+- **Deploys:** `deploy.yml`, with an on/off switch. It deploys only while the repo variable `DEPLOY_ENABLED` is `true`, which is off by default. `DEPLOY_METHOD` picks the target: `ftps`, `ssh` or `wporg`. FTPS and SSH deploy every release; `wporg` deploys a release only when Deploy is run by hand for it (the Release run says so), unless the repo variable `WPORG_AUTO_DEPLOY` is `true`. An automatic deploy waits `DEPLOY_DELAY_MINUTES` (default 15) and deploys only if its release is still the newest, so when several PRs merge in a row, only the last release deploys. Manual runs deploy at once.
 - **Linked issue check:** `linked-issue.yml`. A PR must close an issue, and the release changelog is built from those issues. It has an on/off switch, the repo variable `REQUIRE_LINKED_ISSUE`: on unless it is `false`. When off, the check still runs but always passes (so the required check stays green), and the changelog uses PR titles. On is the standard; off suits repos that don't want an issue for every PR.
 - **Dependabot** for GitHub Actions.
 - **Recorded standard:** `.github/standard-version` holds the full commit of the standard the repo last took (written by adopt and new), so a later adopt run lists exactly what changed upstream since.
