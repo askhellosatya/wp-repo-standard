@@ -2,6 +2,11 @@
 
 Written by the release workflow: one entry per release, one line per issue it closed.
 
+## 1.1.35 (2026-12-28)
+
+* README: say that protecting main on a private repo needs a paid GitHub plan (#126)
+* Pin the classic theme starter to v1.1.1 (#127)
+
 ## 1.1.34 (2026-12-26)
 
 * Restore the plugin icon after organisation verification (#59)
