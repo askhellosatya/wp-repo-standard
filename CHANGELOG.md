@@ -2,6 +2,12 @@
 
 Written by the release workflow: one entry per release, one line per issue it closed.
 
+## 1.3.0 (2026-12-29)
+
+* Every repo gets REQUIREMENTS.md, AGENTS.md and CLAUDE.md, drafted from its code or your answers (#43)
+* Make the commands usable from other coding agents, not only Claude Code (#96)
+* Adopt keeps a plugin's blocks in the zip, and new passes the plugin URI and clears leftovers of the removed examples (#133)
+
 ## 1.2.0 (2026-12-29)
 
 * Security checks while a plugin or theme is being developed, in CI and in adopt, new and submit (#42)
