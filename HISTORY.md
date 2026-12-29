@@ -271,6 +271,18 @@ This is the first stage with transcripts.
   - The co-author line for Lokesh in [S#132](https://github.com/wpgenius/wp-repo-standard/issues/132) didn't work: GitHub wrapped the long line in the squash commit, so it isn't recognised. The credit was added with the next change to this file.
 - **Not tested:** no command has been run in another coding agent yet. The README says so.
 
+### Stage 21. A link back to the standard (29 December 2026)
+
+- **Problem:** repos set up with `new` or `adopt` keep no link to this one, so nobody there hears when the standard changes. I also wanted GitHub's "Used by" list to show who uses it.
+- **Decisions and why:**
+  - The dependency must do real work, not only raise a count. The linked-issue check becomes a shared action in this repo, and Dependabot then announces new versions ([S#137](https://github.com/wpgenius/wp-repo-standard/issues/137)).
+  - The copied files don't update by themselves. The repo's agent offers `adopt` again, and the changes arrive as a normal pull request. Nothing is merged automatically.
+  - Users are asked first, because a public repo's name can appear in the public list. A README badge is a separate, optional idea ([S#138](https://github.com/wpgenius/wp-repo-standard/issues/138)).
+- **What changed:** the action in `linked-issue/`. A draft pull request in another public repo of mine used it: the check failed without a linked issue and passed with one. `new` and `adopt` don't use it yet.
+- **What went wrong:**
+  - Turning the check into an action showed that it accepted issue numbers that don't exist (stage 20).
+  - The plugin directory's first review of v1.3.0 stopped with "Review didn't finish". The version passed on a second try, with no change to the plugin.
+
 ## 3. Every feature
 
 ### Boilerplate: the plugin code
@@ -369,7 +381,7 @@ This is the first stage with transcripts.
 
 **Testing**
 1. **Real runs find what tests don't.** Every early `adopt` run on a real plugin found new bugs.
-2. **A clean result can mean nothing was checked.** PHPCS passed with zero files scanned, and a name check passed because its searches were empty. Check the count as well.
+2. **A clean result can mean nothing was checked.** PHPCS passed with zero files scanned, and a name check passed because its searches were empty, and the linked-issue check took an error message for an issue. Check the count as well.
 3. **Automatic checks aren't a review.** WordPress.org reviewers rejected or held plugins that had passed Plugin Check, and a theme that passed Theme Check still needed fixes.
 4. **Test the renamed copy.** Several bugs appeared only after the boilerplate got a new name.
 5. **Test someone else's tested script yourself.** The CI security script had passed all of its own tests and still missed new holes.
@@ -404,6 +416,8 @@ This is the first stage with transcripts.
 | [S#132](https://github.com/wpgenius/wp-repo-standard/issues/132) | Trying a command in another coding agent |
 | [S#98](https://github.com/wpgenius/wp-repo-standard/issues/98), [S#99](https://github.com/wpgenius/wp-repo-standard/issues/99) | The plugin deploys to WordPress.org only on an explicit request |
 | [S#101](https://github.com/wpgenius/wp-repo-standard/issues/101) | How to batch WordPress.org deploys |
+| [S#137](https://github.com/wpgenius/wp-repo-standard/issues/137) | `new` and `adopt` add the shared action; whether GitHub counts it under "Used by"; how Dependabot hears of a change to the action alone |
+| [S#138](https://github.com/wpgenius/wp-repo-standard/issues/138) | Optional "Built with WP Repo Standard" badge |
 
 ## 7. What I couldn't confirm
 
@@ -555,3 +569,6 @@ Dates are in India time.
 | [S#130](https://github.com/wpgenius/wp-repo-standard/issues/130) | 29 Dec 2026 | Makarand | Add HISTORY.md: how the boilerplate and this plugin were built |
 | [S#131](https://github.com/wpgenius/wp-repo-standard/issues/131) | 29 Dec 2026 | Makarand | Security review command, and security checks in adopt, new and submit |
 | [S#132](https://github.com/wpgenius/wp-repo-standard/issues/132) | 29 Dec 2026 | Makarand | Requirements and agent files in every repo; commands usable from other coding agents |
+| [S#135](https://github.com/wpgenius/wp-repo-standard/issues/135) | 29 Dec 2026 | Makarand, Lokesh | HISTORY.md: close Lokesh's pull request and add the missed credit |
+| [S#140](https://github.com/wpgenius/wp-repo-standard/issues/140) | 30 Dec 2026 | Makarand | HISTORY.md: add the linked-issue check fix, and update the file with every merge |
+| [S#142](https://github.com/wpgenius/wp-repo-standard/issues/142) | 30 Dec 2026 | Makarand | Offer the linked-issue check as a shared GitHub Action |
