@@ -2,6 +2,10 @@
 
 Written by the release workflow: one entry per release, one line per issue it closed.
 
+## 1.4.1 (2026-12-29)
+
+* Small fixes for adopt and new found while testing v1.4.0 (#146)
+
 ## 1.4.0 (2026-12-29)
 
 * Offer the linked-issue check as a shared GitHub Action (#141)
