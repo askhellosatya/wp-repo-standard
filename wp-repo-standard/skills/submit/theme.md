@@ -20,7 +20,7 @@ Tell the user this before the first upload, because it differs from plugins:
 ## Name and slug
 Theme names follow their own rules, and the plugin name script (`name-check.sh`) doesn't cover them. Check by hand:
 - The name doesn't contain "WordPress", "Theme" or "Twenty", and isn't a trademark or close to an existing theme's name. The starters' own names ("WordPress Block Theme Boilerplate") fail this, so a theme made from one must have been renamed.
-- The slug is free: `https://wordpress.org/themes/<slug>/` is a 404, and `curl -s "https://api.wordpress.org/themes/info/1.2/?action=theme_information&request[slug]=<slug>"` returns `{"error":"Theme not found"}`. For similar names, `?action=query_themes&request[search]=<name>` lists matching themes (read `info.results` and the slugs).
+- The slug is free: `https://wordpress.org/themes/<slug>/` is a 404, and `curl -s "https://api.wordpress.org/themes/info/1.2/?action=theme_information&request%5Bslug%5D=<slug>"` returns `{"error":"Theme not found"}`. For similar names, `?action=query_themes&request%5Bsearch%5D=<name>` lists matching themes (read `info.results` and the slugs).
 - The slug, the theme's folder in the zip, and `Text Domain:` are the same.
 Then use the judgment, verdict and alternatives steps of "Name check" in the rules. Say plainly that a free slug can still be taken before approval and that reviewers can still object on trademark grounds, so submit soon after choosing. Settle the name before the audit.
 
@@ -55,7 +55,7 @@ Read every file that ships the way a reviewer would: `style.css`, `readme.txt`, 
 
 **Code**
 - No PHP or JS errors, warnings, notices, or deprecated functions.
-- Input sanitized and validated, output escaped.
+- Input sanitized and validated, output escaped. Do the full review in `/wp-repo-standard:security`, steps 1–3, and handle its findings as its step 4 says.
 - Everything in the public namespace is prefixed with the theme's slug or a unique prefix of at least four letters: functions, classes, constants, globals, options, post meta, script and style handles, image sizes, block style names, pattern category slugs. Third-party handles, menu locations and sidebar IDs are exempt.
 - In a block theme, strings in PHP and in `patterns/*.php` use the theme's text domain. Text in `templates/*.html` and `parts/*.html` can't be translated, so put translatable text in patterns and reference them from templates.
 - At most two text domains (the theme's and one framework's).
@@ -78,7 +78,7 @@ Read every file that ships the way a reviewer would: `style.css`, `readme.txt`, 
 - **RTL:** if the theme claims `rtl-language-support`, grep `theme.json`, the CSS and the pattern markup for `left`/`right` (`border.left`, `padding.left`, inline `padding-left`, `box-shadow: inset 2px 0 …`, `padding: 0 0 0 x`). These stay physical in RTL: use logical properties (`padding-inline-start`, `border-inline-start`) or an `.rtl` override. Test on a Hebrew (`he_IL`) site.
 - **Navigation landmark:** each Navigation block has an `ariaLabel` (WordPress 6.5+; it becomes the `<nav>` label), translatable with `esc_attr_x()` in a pattern. Run `composer make-pot` again after adding strings.
 - **Toggle buttons:** a toggle has one constant accessible name and `aria-pressed` for its state; a name that flips with the state ("Switch to light mode", pressed) contradicts itself. When a dark mode follows the system until the visitor chooses, the toggle's icon follows the system too (`:root:not([data-theme])` inside the `prefers-color-scheme` query).
-- **Placeholder links:** no `href="#"` in patterns (Theme Check only reports it as INFO). Use a `mailto:` with the theme's placeholder address, `home_url( '/…/' )` for a page a bundled pattern creates, the posts page (`get_option( 'page_for_posts' )` then `get_permalink()`, else `home_url( '/' )`), or plain text for demo items, and list the placeholders in the readme FAQ.
+- **Placeholder links:** no `href="#"` in patterns (Theme Check only reports it as INFO), and no `"url":"#"` in block attributes, which is the only place `wp:social-link` keeps its link: `grep -rnE 'href="#"|"url":"#"' patterns parts templates`. Use a `mailto:` with the theme's placeholder address, `home_url( '/…/' )` for a page a bundled pattern creates, the posts page (`get_option( 'page_for_posts' )` then `get_permalink()`, else `home_url( '/' )`), or plain text for demo items, and list the placeholders in the readme FAQ.
 
 **Accessibility (every theme)**
 - A skip link to the main content where there's something to skip (block themes get it for `<main>` from core, so the main content must be a `main` group).
